@@ -1,0 +1,32 @@
+from flask import Flask, render_template, request, session, redirect, url_for
+
+secret_key = 'your_secret_key'
+
+app = Flask(__name__)
+app.secret_key = secret_key
+
+@app.route('/')
+def home():
+    return "Home"
+
+@app.route('/login/<name>')
+def login(name):
+    if name == 'admin':
+        session ['user'] = name
+        return redirect(url_for('dashboard'))
+    return "Invalid user"
+
+@app.route('/dashboard')
+def dashboard():
+    if "user" in session:
+        user = session.get('user')
+        return f"dashboard for {user}"
+    return "you are not eligible to view this page"
+
+@app.route('/logout')
+def logout():
+    session.pop('user')
+    return f"session closed"
+
+if __name__ == '__main__':
+    app.run(debug=True)
